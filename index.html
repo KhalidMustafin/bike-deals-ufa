@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BikeDeals Ufa — Велосипеды по лучшим ценам в Уфе</title>
+<meta name="description" content="Агрегатор выгодных предложений на велосипеды в Уфе. Avito, Wildberries, Ozon, Яндекс Маркет.">
+<meta property="og:title" content="BikeDeals Ufa — Велосипеды по лучшим ценам">
+<meta property="og:description" content="Мониторим Avito, WB, Ozon и Я.Маркет каждые 30 минут. Лучшие скидки на велосипеды в Уфе.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+::selection { background: rgba(255,107,0,.3); }
+
+:root {
+  --bg: #0C0C10;
+  --surface: rgba(255,255,255,.02);
+  --surface-hover: rgba(255,255,255,.04);
+  --border: rgba(255,255,255,.06);
+  --border-hover: rgba(255,255,255,.1);
+  --text: #E4E4EC;
+  --text2: #7A7A8E;
+  --text3: #555;
+  --orange: #FF6B00;
+  --orange2: #FF9500;
+  --green: #00C853;
+  --blue: #00AAFF;
+  --red: #FC3F1D;
+  --purple: #CB11AB;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans', -apple-system, sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Ambient glow */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at 0% 0%, rgba(0,170,255,.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 100% 100%, rgba(255,107,0,.04) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.container { max-width: 1120px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+/* ── Header ── */
+.header {
+  padding: 28px 0 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;
+  opacity: 0; transform: translateY(-10px);
+  animation: slideIn .6s cubic-bezier(.16,1,.3,1) forwards;
+}
+.logo { display: flex; align-items: center; gap: 12px; }
+.logo-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--orange), var(--orange2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.logo-text { font-family: var(--mono); font-size: 22px; font-weight: 700; letter-spacing: -.5px; color: #fff; }
+.logo-sub { font-size: 12px; color: var(--text2); font-family: var(--mono); margin-top: 1px; }
+.live-badge {
+  padding: 5px 12px; border-radius: 20px; background: rgba(0,200,83,.1);
+  border: 1px solid rgba(0,200,83,.2); font-size: 11px; font-family: var(--mono); color: var(--green);
+}
+.live-dot { animation: pulse 2s infinite; margin-right: 4px; }
+
+/* ── Stats ── */
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px; padding: 20px 0;
+  opacity: 0; transform: translateY(10px);
+  animation: slideIn .6s .1s cubic-bezier(.16,1,.3,1) forwards;
+}
+.stat {
+  padding: 14px 16px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.stat-val { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+.stat-label { font-size: 11px; color: var(--text2); margin-top: 2px; text-transform: uppercase; letter-spacing: .6px; }
+
+/* ── Filters ── */
+.filters {
+  padding: 16px 0; display: flex; flex-direction: column; gap: 12px;
+  opacity: 0; transform: translateY(10px);
+  animation: slideIn .6s .2s cubic-bezier(.16,1,.3,1) forwards;
+}
+.search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.search-input {
+  flex: 1; min-width: 200px; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03);
+  color: var(--text); font-family: var(--sans); font-size: 14px; outline: none;
+  transition: border-color .15s;
+}
+.search-input:focus { border-color: rgba(255,255,255,.15); }
+.search-input::placeholder { color: var(--text3); }
+
+select {
+  padding: 10px 14px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03);
+  color: var(--text); font-family: var(--mono); font-size: 13px; outline: none;
+  cursor: pointer; -webkit-appearance: none;
+}
+select option { background: #1a1a24; }
+
+.chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 500; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.08); background: transparent; color: var(--text2);
+  transition: all .15s; user-select: none;
+}
+.chip.active { background: rgba(255,107,0,.12); border-color: rgba(255,107,0,.4); color: var(--orange2); }
+.chip:hover { border-color: rgba(255,255,255,.15); }
+
+.platform-chip {
+  padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.08); background: transparent; color: var(--text3);
+  font-family: var(--mono); transition: all .15s; user-select: none;
+}
+.platform-chip.active-avito { background: rgba(0,170,255,.1); border-color: rgba(0,170,255,.35); color: var(--blue); }
+.platform-chip.active-wildberries { background: rgba(203,17,171,.1); border-color: rgba(203,17,171,.35); color: var(--purple); }
+.platform-chip.active-ozon { background: rgba(0,91,255,.1); border-color: rgba(0,91,255,.35); color: #005BFF; }
+.platform-chip.active-yandex { background: rgba(252,63,29,.1); border-color: rgba(252,63,29,.35); color: var(--red); }
+
+.filters-flex { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.divider { width: 1px; height: 20px; background: var(--border); }
+
+.price-slider { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text2); font-family: var(--mono); }
+.price-slider input[type="range"] {
+  flex: 1; max-width: 200px; height: 4px; -webkit-appearance: none; appearance: none;
+  background: rgba(255,255,255,.08); border-radius: 2px; outline: none; accent-color: var(--orange);
+}
+.price-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--orange); cursor: pointer; margin-top: -5px;
+}
+
+/* ── Count bar ── */
+.count-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 4px 0 8px; font-size: 13px; color: var(--text2); font-family: var(--mono);
+}
+
+/* ── Cards Grid ── */
+.grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px; padding: 8px 0 40px;
+}
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  overflow: hidden; transition: all .25s cubic-bezier(.16,1,.3,1);
+  opacity: 0; transform: translateY(20px);
+  animation: cardIn .5s cubic-bezier(.16,1,.3,1) forwards;
+  cursor: pointer; text-decoration: none; color: inherit; display: block;
+}
+.card:hover { background: var(--surface-hover); border-color: var(--border-hover); transform: translateY(-2px); }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 16px 16px 0; }
+.platform-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; font-family: var(--mono);
+}
+.badge-avito { background: rgba(0,170,255,.1); color: var(--blue); }
+.badge-wildberries { background: rgba(203,17,171,.1); color: var(--purple); }
+.badge-ozon { background: rgba(0,91,255,.1); color: #005BFF; }
+.badge-yandex { background: rgba(252,63,29,.1); color: var(--red); }
+
+.discount-badge {
+  padding: 3px 10px; border-radius: 6px; font-size: 13px; font-weight: 700;
+  font-family: var(--mono); background: rgba(255,107,0,.15); color: var(--orange2);
+}
+
+.card-body { padding: 12px 16px; }
+.card-title {
+  font-size: 15px; font-weight: 600; line-height: 1.35; margin-bottom: 10px; color: var(--text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.price { font-family: var(--mono); font-size: 22px; font-weight: 700; color: #fff; }
+.old-price { font-family: var(--mono); font-size: 14px; color: var(--text3); text-decoration: line-through; }
+.savings { font-size: 12px; font-family: var(--mono); color: var(--green); margin-bottom: 10px; }
+.card-meta { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text2); }
+.promo-tag {
+  display: inline-flex; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  font-family: var(--mono); background: rgba(0,200,83,.1); color: var(--green); margin-top: 6px;
+}
+.cashback-tag {
+  display: inline-flex; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  font-family: var(--mono); background: rgba(252,63,29,.1); color: var(--red); margin-top: 6px;
+}
+
+/* ── Empty / Loading ── */
+.empty, .loading {
+  text-align: center; padding: 60px 20px; color: var(--text3);
+}
+.empty-icon, .loading-icon { font-size: 48px; margin-bottom: 12px; }
+.loading-icon { animation: pulse 1.5s infinite; }
+
+/* ── Footer ── */
+.footer {
+  padding: 20px 0 32px; border-top: 1px solid var(--border);
+  text-align: center; font-size: 12px; color: var(--text3); font-family: var(--mono);
+}
+
+/* ── Animations ── */
+@keyframes slideIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes cardIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+
+/* ── Mobile ── */
+@media (max-width: 600px) {
+  .header { flex-direction: column; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .grid { grid-template-columns: 1fr; }
+  .divider { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">🚲</div>
+      <div>
+        <div class="logo-text">BikeDeals Ufa</div>
+        <div class="logo-sub">велосипеды по лучшим ценам</div>
+      </div>
+    </div>
+    <div class="live-badge">
+      <span class="live-dot">●</span>
+      <span id="update-time">загрузка...</span>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val" style="color:var(--orange2)" id="stat-total">—</div>
+      <div class="stat-label">предложений</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" style="color:var(--green)" id="stat-discount">—</div>
+      <div class="stat-label">средняя скидка</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" style="color:var(--blue)" id="stat-min">—</div>
+      <div class="stat-label">от цены</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" style="color:var(--orange)" id="stat-savings">—</div>
+      <div class="stat-label">макс. экономия</div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <div class="search-row">
+      <input class="search-input" id="search" placeholder="Поиск по названию..." autocomplete="off">
+      <select id="sort">
+        <option value="discount">По скидке</option>
+        <option value="price_asc">Дешевле</option>
+        <option value="price_desc">Дороже</option>
+        <option value="newest">Новые</option>
+      </select>
+    </div>
+
+    <div class="filters-flex">
+      <div class="chip-row" id="categories">
+        <span class="chip active" data-cat="все">все</span>
+        <span class="chip" data-cat="горный">горный</span>
+        <span class="chip" data-cat="городской">городской</span>
+        <span class="chip" data-cat="складной">складной</span>
+        <span class="chip" data-cat="шоссейный">шоссейный</span>
+        <span class="chip" data-cat="детский">детский</span>
+      </div>
+      <div class="divider"></div>
+      <div class="chip-row" id="platforms">
+        <span class="platform-chip active-avito" data-p="avito">🟢 Avito</span>
+        <span class="platform-chip active-wildberries" data-p="wildberries">🟣 WB</span>
+        <span class="platform-chip active-ozon" data-p="ozon">🔵 Ozon</span>
+        <span class="platform-chip active-yandex" data-p="yandex">🔴 Я.Маркет</span>
+      </div>
+    </div>
+
+    <div class="filters-flex">
+      <div class="chip-row" id="condition">
+        <span class="chip active" data-cond="all">Все</span>
+        <span class="chip" data-cond="new">Новые</span>
+        <span class="chip" data-cond="used">Б/У</span>
+      </div>
+      <div class="price-slider">
+        <span>до <span id="price-val">100 000</span>₽</span>
+        <input type="range" id="price-range" min="5000" max="100000" step="5000" value="100000">
+      </div>
+    </div>
+  </div>
+
+  <!-- Count -->
+  <div class="count-row">
+    <span>Найдено: <span id="count">0</span></span>
+    <span style="font-size:11px">Avito · WB · Ozon · Я.Маркет</span>
+  </div>
+
+  <!-- Grid -->
+  <div class="grid" id="grid"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div>BikeDeals Ufa — обновляется каждые 30 мин через GitHub Actions</div>
+    <div style="margin-top:6px;color:#444">Avito · Wildberries · Ozon · Яндекс Маркет</div>
+  </div>
+</div>
+
+<script>
+const PLATFORM_META = {
+  avito:       { name: "Avito",    icon: "🟢", badge: "badge-avito" },
+  wildberries: { name: "WB",       icon: "🟣", badge: "badge-wildberries" },
+  ozon:        { name: "Ozon",     icon: "🔵", badge: "badge-ozon" },
+  yandex:      { name: "Я.Маркет", icon: "🔴", badge: "badge-yandex" },
+};
+
+let allDeals = [];
+let state = {
+  search: "",
+  category: "все",
+  sort: "discount",
+  maxPrice: 100000,
+  platforms: new Set(["avito","wildberries","ozon","yandex"]),
+  condition: "all",
+};
+
+// ── Load data ──
+async function loadDeals() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = '<div class="loading"><div class="loading-icon">🚲</div><div style="font-size:16px;color:var(--text2)">Загружаем предложения...</div></div>';
+
+  try {
+    const resp = await fetch("data.json?" + Date.now());
+    const data = await resp.json();
+    allDeals = data.deals || [];
+
+    // Update time
+    if (data.generated_at) {
+      const d = new Date(data.generated_at);
+      document.getElementById("update-time").textContent =
+        `обновлено ${d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}`;
+    }
+
+    updateStats();
+    render();
+  } catch (e) {
+    grid.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">⚠️</div>
+        <div style="font-size:16px;color:var(--text2)">Данные пока не загружены</div>
+        <div style="font-size:13px;margin-top:8px">Запустите GitHub Actions workflow или добавьте data.json</div>
+      </div>`;
+  }
+}
+
+function updateStats() {
+  const deals = allDeals;
+  const total = deals.length;
+  const avgDisc = total ? Math.round(deals.reduce((s, d) => s + (d.discount || 0), 0) / total) : 0;
+  const minPrice = total ? Math.min(...deals.map(d => d.price)) : 0;
+  const maxSavings = total ? Math.max(...deals.map(d => (d.old_price || d.price) - d.price)) : 0;
+
+  document.getElementById("stat-total").textContent = total;
+  document.getElementById("stat-discount").textContent = `−${avgDisc}%`;
+  document.getElementById("stat-min").textContent = minPrice.toLocaleString("ru") + "₽";
+  document.getElementById("stat-savings").textContent = maxSavings.toLocaleString("ru") + "₽";
+}
+
+function getFiltered() {
+  let list = [...allDeals];
+  const q = state.search.toLowerCase();
+  if (q) list = list.filter(d => d.title.toLowerCase().includes(q));
+  if (state.category !== "все") list = list.filter(d => d.category === state.category);
+  list = list.filter(d => d.price <= state.maxPrice);
+  list = list.filter(d => state.platforms.has(d.platform));
+  if (state.condition === "new") list = list.filter(d => d.condition === "new");
+  if (state.condition === "used") list = list.filter(d => d.condition === "used");
+
+  switch (state.sort) {
+    case "discount": list.sort((a, b) => (b.discount || 0) - (a.discount || 0)); break;
+    case "price_asc": list.sort((a, b) => a.price - b.price); break;
+    case "price_desc": list.sort((a, b) => b.price - a.price); break;
+    case "newest": list.sort((a, b) => new Date(b.updated) - new Date(a.updated)); break;
+  }
+  return list;
+}
+
+function render() {
+  const filtered = getFiltered();
+  document.getElementById("count").textContent = filtered.length;
+
+  const grid = document.getElementById("grid");
+
+  if (!filtered.length) {
+    grid.innerHTML = `
+      <div class="empty" style="grid-column:1/-1">
+        <div class="empty-icon">🔍</div>
+        <div style="font-size:16px;color:var(--text2)">Ничего не найдено</div>
+        <div style="font-size:13px;margin-top:6px">Попробуйте изменить фильтры</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((deal, i) => {
+    const p = PLATFORM_META[deal.platform] || PLATFORM_META.avito;
+    const savings = deal.old_price ? deal.old_price - deal.price : 0;
+
+    return `
+      <a class="card" href="${deal.url}" target="_blank" rel="noopener" style="animation-delay:${.3 + i * .03}s">
+        <div class="card-top">
+          <span class="platform-badge ${p.badge}">${p.icon} ${p.name}</span>
+          ${deal.discount > 0 ? `<span class="discount-badge">−${deal.discount}%</span>` : ""}
+        </div>
+        <div class="card-body">
+          <div class="card-title">${esc(deal.title)}</div>
+          <div class="price-row">
+            <span class="price">${deal.price.toLocaleString("ru")}₽</span>
+            ${deal.old_price ? `<span class="old-price">${deal.old_price.toLocaleString("ru")}₽</span>` : ""}
+          </div>
+          ${savings > 0 ? `<div class="savings">🔥 Экономия ${savings.toLocaleString("ru")}₽</div>` : ""}
+          <div class="card-meta">
+            <div>📍 ${esc(deal.location || "Уфа")}</div>
+            ${deal.seller ? `<div>👤 ${esc(deal.seller)}</div>` : ""}
+            <div>${deal.condition === "new" ? "🏷 Новый" : "♻️ Б/У"}</div>
+          </div>
+          ${deal.promo ? `<div class="promo-tag">🎟 ${esc(deal.promo)}</div>` : ""}
+          ${deal.cashback ? `<div class="cashback-tag">💎 ${esc(deal.cashback)}</div>` : ""}
+        </div>
+      </a>`;
+  }).join("");
+}
+
+function esc(s) { return s ? s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : ""; }
+
+// ── Event listeners ──
+
+document.getElementById("search").addEventListener("input", e => { state.search = e.target.value; render(); });
+document.getElementById("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+
+document.getElementById("price-range").addEventListener("input", e => {
+  state.maxPrice = +e.target.value;
+  document.getElementById("price-val").textContent = state.maxPrice.toLocaleString("ru");
+  render();
+});
+
+document.getElementById("categories").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll("#categories .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active");
+  state.category = chip.dataset.cat;
+  render();
+});
+
+document.getElementById("platforms").addEventListener("click", e => {
+  const chip = e.target.closest(".platform-chip");
+  if (!chip) return;
+  const p = chip.dataset.p;
+  if (state.platforms.has(p)) {
+    if (state.platforms.size > 1) {
+      state.platforms.delete(p);
+      chip.className = "platform-chip";
+    }
+  } else {
+    state.platforms.add(p);
+    chip.className = `platform-chip active-${p}`;
+  }
+  render();
+});
+
+document.getElementById("condition").addEventListener("click", e => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll("#condition .chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active");
+  state.condition = chip.dataset.cond;
+  render();
+});
+
+// ── Init ──
+loadDeals();
+</script>
+</body>
+</html>
